@@ -1,0 +1,18 @@
+query Utilization($clearinghouseAddress: String) {
+  clearinghouseSnapshotStats_collection(
+    first: 1000
+    interval: day
+    where: { clearinghouse: $clearinghouseAddress }
+  ) {
+    timestamp
+    clearinghouse {
+      address
+    }
+    totalPrincipalReceivables
+    totalInterestReceivables
+    sReserveInReserveBalance
+    treasurySReserveInReserveBalance
+    treasuryReserveBalance
+    reserveBalance
+  }
+}

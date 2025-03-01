@@ -1,0 +1,9 @@
+query TopTotalBorrows {
+  borrowerStats_collection(
+    orderDirection: desc
+    orderBy: maxBorrowedValue
+    first: 1
+  ) {
+    maxBorrowedValue
+  }
+}

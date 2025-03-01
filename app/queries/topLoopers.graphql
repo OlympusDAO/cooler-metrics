@@ -1,0 +1,11 @@
+query TopLooper {
+  borrowerStats_collection(
+    first: 1
+    orderBy: maxActiveLoans
+    orderDirection: desc
+  ) {
+    maxActiveLoans
+    totalLoans
+    activeLoans
+  }
+}

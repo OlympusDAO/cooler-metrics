@@ -1,0 +1,11 @@
+query TopBorrow {
+  clearLoanRequestEvents(
+    orderBy: loan__principal
+    orderDirection: desc
+    first: 1
+  ) {
+    loan {
+      principal
+    }
+  }
+}

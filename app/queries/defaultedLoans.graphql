@@ -1,0 +1,23 @@
+query GetDefaultedLoans($first: Int = 1000, $skip: Int = 0) {
+  coolerLoans(
+    first: $first
+    skip: $skip
+    orderBy: currentExpiryTimestamp
+    orderDirection: asc
+    where: { defaultedClaimEvents_: { id_not: null } }
+  ) {
+    id
+    borrower {
+      id
+    }
+    loanId
+    cooler
+    currentExpiryTimestamp
+    # Get all default events (should be 0 or 1)
+    defaultedClaimEvents {
+      defaultedPrincipal
+      collateralValueClaimed
+      collateralQuantityClaimed
+    }
+  }
+}

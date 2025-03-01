@@ -1,0 +1,2 @@
+schema: https://api.studio.thegraph.com/query/46563/cooler-loans/version/latest/graphql
+documents: "app/**/*.graphql" 

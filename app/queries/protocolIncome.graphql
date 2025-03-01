@@ -1,0 +1,16 @@
+query ProtocolIncome($first: Int = 1000, $skip: Int = 0) {
+  defaultStats_collection(interval: day, first: $first, skip: $skip) {
+    totalCollateralClaimed
+    totalValueClaimed
+    totalPrincipalDefaulted
+    timestamp
+  }
+  extensionStats_collection(interval: day, first: $first, skip: $skip) {
+    totalNewInterest
+    timestamp
+  }
+  repaymentStats_collection(interval: day, first: $first, skip: $skip) {
+    timestamp
+    totalInterestPaid
+  }
+}

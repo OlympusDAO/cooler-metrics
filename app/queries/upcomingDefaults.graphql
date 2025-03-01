@@ -1,0 +1,30 @@
+query GetActiveLoansByMaturity($first: Int = 1000, $skip: Int = 0, $principal: BigDecimal = "0", $date: BigInt) {
+  coolerLoans(
+    first: $first
+    skip: $skip
+    orderBy: currentExpiryTimestamp
+    orderDirection: asc
+    where: {
+      principal_gt: $principal
+      currentExpiryTimestamp_gt: $date
+    }
+  ) {
+    id
+    borrower {
+      id
+    }
+    cooler
+    principal
+    currentExpiryTimestamp
+    interest
+    collateral
+    loanId
+    # Get all default events (should be 0 or 1)
+    defaultedClaimEvents {
+      collateralPrice
+    }
+    extendEvents(orderBy: blockTimestamp, orderDirection: desc, first: 1) {
+      expiryTimestamp
+    }
+  }
+}

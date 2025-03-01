@@ -1,89 +1,239 @@
-import logoDark from "./logo-dark.svg";
-import logoLight from "./logo-light.svg";
+import {
+  useClearinghouseStatsQuery,
+  useTopBorrowQuery,
+  useTopLooperQuery,
+  useTopTotalBorrowsQuery,
+} from "~/types/graphql";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { HelpCircle } from "lucide-react";
+import LoanMaturityChart from "~/components/LoanMaturityChart";
+import { DefaultingLoansCard } from "~/components/DefaultingLoansCard";
+import { useLoanData } from "app/hooks/useLoanData";
+import { Link } from "react-router";
+import UtilizationChart from "~/components/UtilizationChart";
+import ProtocolIncomePage from "~/routes/protocol-income";
+import { ExpandableChart } from "~/components/ExpandableChart";
 
 export function Welcome() {
+  const { data, isLoading, error } = useClearinghouseStatsQuery({});
+  const { data: topLooperData } = useTopLooperQuery();
+  const { data: topBorrowData } = useTopBorrowQuery();
+  const { data: topTotalBorrowsData } = useTopTotalBorrowsQuery();
+
+  // Use a custom hook to handle loan data fetching and filtering
+  const {
+    loans: allLoans,
+    activeLoans,
+    isLoading: isLoadingLoans,
+  } = useLoanData();
+
+  if (isLoading || isLoadingLoans) return <div>Loading...</div>;
+  if (error) return <div>Error loading data</div>;
+
+  const totalBorrowers = data?.clearinghouseCumulativeStats_collection.reduce(
+    (acc, curr) => acc + curr.totalUniqueBorrowers,
+    0
+  );
+  const activeLoopers = data?.clearinghouseCumulativeStats_collection.reduce(
+    (acc, curr) => acc + curr.currentActiveLoopers,
+    0
+  );
+  const highestLoop = topLooperData?.borrowerStats_collection[0].maxActiveLoans;
+
+  const totalLoans = data?.clearinghouseCumulativeStats_collection.reduce(
+    (acc, curr) => acc + curr.totalLoans,
+    0
+  );
+
+  const totalDefaults = data?.clearinghouseCumulativeStats_collection.reduce(
+    (acc, curr) => acc + curr.totalDefaultedLoans,
+    0
+  );
+
+  const totalActiveLoans = data?.clearinghouseCumulativeStats_collection.reduce(
+    (acc, curr) => acc + curr.currentActiveLoans,
+    0
+  );
+
+  const highestBorrow = topBorrowData?.clearLoanRequestEvents[0].loan.principal;
+  const highestTotalBorrow =
+    topTotalBorrowsData?.borrowerStats_collection[0].maxBorrowedValue;
+
+  if (!activeLoans) return <div>No active loans</div>;
   return (
-    <main className="flex items-center justify-center pt-16 pb-4">
-      <div className="flex-1 flex flex-col items-center gap-16 min-h-0">
-        <header className="flex flex-col items-center gap-9">
-          <div className="w-[500px] max-w-[100vw] p-4">
-            <img
-              src={logoLight}
-              alt="React Router"
-              className="block w-full dark:hidden"
-            />
-            <img
-              src={logoDark}
-              alt="React Router"
-              className="hidden w-full dark:block"
-            />
-          </div>
-        </header>
-        <div className="max-w-[300px] w-full space-y-6 px-4">
-          <nav className="rounded-3xl border border-gray-200 p-6 dark:border-gray-700 space-y-4">
-            <p className="leading-6 text-gray-700 dark:text-gray-200 text-center">
-              What&apos;s next?
-            </p>
-            <ul>
-              {resources.map(({ href, text, icon }) => (
-                <li key={href}>
-                  <a
-                    className="group flex items-center gap-3 self-stretch p-3 leading-normal text-blue-700 hover:underline dark:text-blue-500"
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {icon}
-                    {text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* First Row */}
+        <Link to="/borrowers">
+        <Card
+          className="cursor-pointer hover:bg-[#3F4552] transition-colors"
+        >
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Borrowers
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalBorrowers}</div>
+            <p className="text-xs text-muted-foreground">people (addresses)</p>
+          </CardContent>
+        </Card>
+        </Link>
+        <Card className="bg-card">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Active Loopoors!
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{activeLoopers}</div>
+            <p className="text-xs text-muted-foreground">loopoors</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              Highest Loop
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <HelpCircle className="h-4 w-4" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Highest number of loops by a single address</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{highestLoop}</div>
+            <p className="text-xs text-muted-foreground">Woow!</p>
+          </CardContent>
+        </Card>
+
+        {/* Second Row */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              All Individual Loans in Coolers
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <HelpCircle className="h-4 w-4" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Total number of individual loans</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalLoans}</div>
+            <p className="text-xs text-muted-foreground">loans</p>
+          </CardContent>
+        </Card>
+
+        <Link to="/active-loans">
+        <Card
+          className="cursor-pointer hover:bg-[#3F4552] transition-colors"
+        >
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              All active loans
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <HelpCircle className="h-4 w-4" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Currently active loans</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalActiveLoans}</div>
+            <p className="text-xs text-muted-foreground">loans</p>
+          </CardContent>
+        </Card>
+        </Link>
+        {/* Third Row */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Highest Amount Borrowed
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {highestBorrow
+                ? new Intl.NumberFormat("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                  }).format(highestBorrow)
+                : "$0"}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Highest Amount in 1 Go
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold flex items-center gap-2">
+              {highestTotalBorrow
+                ? new Intl.NumberFormat("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                  }).format(highestTotalBorrow)
+                : "$0"}
+              <span className="text-lg">🤑💰</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Link to="/defaulted-loans">
+        <Card
+          className="cursor-pointer hover:bg-[#3F4552] transition-colors"
+        >
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Defaults
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalDefaults}</div>
+            <p className="text-xs text-muted-foreground">loans</p>
+          </CardContent>
+        </Card>
+        </Link>
+
+        <DefaultingLoansCard loans={activeLoans} />
+      </div>
+      <div className="space-y-2">
+          <ProtocolIncomePage />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <ExpandableChart>
+            <LoanMaturityChart loans={activeLoans} />
+          </ExpandableChart>
+          <ExpandableChart>
+            <UtilizationChart />
+          </ExpandableChart>
         </div>
       </div>
-    </main>
+    </>
   );
 }
-
-const resources = [
-  {
-    href: "https://reactrouter.com/docs",
-    text: "React Router Docs",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        className="stroke-gray-600 group-hover:stroke-current dark:stroke-gray-300"
-      >
-        <path
-          d="M9.99981 10.0751V9.99992M17.4688 17.4688C15.889 19.0485 11.2645 16.9853 7.13958 12.8604C3.01467 8.73546 0.951405 4.11091 2.53116 2.53116C4.11091 0.951405 8.73546 3.01467 12.8604 7.13958C16.9853 11.2645 19.0485 15.889 17.4688 17.4688ZM2.53132 17.4688C0.951566 15.8891 3.01483 11.2645 7.13974 7.13963C11.2647 3.01471 15.8892 0.951453 17.469 2.53121C19.0487 4.11096 16.9854 8.73551 12.8605 12.8604C8.73562 16.9853 4.11107 19.0486 2.53132 17.4688Z"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    href: "https://rmx.as/discord",
-    text: "Join Discord",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="20"
-        viewBox="0 0 24 20"
-        fill="none"
-        className="stroke-gray-600 group-hover:stroke-current dark:stroke-gray-300"
-      >
-        <path
-          d="M15.0686 1.25995L14.5477 1.17423L14.2913 1.63578C14.1754 1.84439 14.0545 2.08275 13.9422 2.31963C12.6461 2.16488 11.3406 2.16505 10.0445 2.32014C9.92822 2.08178 9.80478 1.84975 9.67412 1.62413L9.41449 1.17584L8.90333 1.25995C7.33547 1.51794 5.80717 1.99419 4.37748 2.66939L4.19 2.75793L4.07461 2.93019C1.23864 7.16437 0.46302 11.3053 0.838165 15.3924L0.868838 15.7266L1.13844 15.9264C2.81818 17.1714 4.68053 18.1233 6.68582 18.719L7.18892 18.8684L7.50166 18.4469C7.96179 17.8268 8.36504 17.1824 8.709 16.4944L8.71099 16.4904C10.8645 17.0471 13.128 17.0485 15.2821 16.4947C15.6261 17.1826 16.0293 17.8269 16.4892 18.4469L16.805 18.8725L17.3116 18.717C19.3056 18.105 21.1876 17.1751 22.8559 15.9238L23.1224 15.724L23.1528 15.3923C23.5873 10.6524 22.3579 6.53306 19.8947 2.90714L19.7759 2.73227L19.5833 2.64518C18.1437 1.99439 16.6386 1.51826 15.0686 1.25995ZM16.6074 10.7755L16.6074 10.7756C16.5934 11.6409 16.0212 12.1444 15.4783 12.1444C14.9297 12.1444 14.3493 11.6173 14.3493 10.7877C14.3493 9.94885 14.9378 9.41192 15.4783 9.41192C16.0471 9.41192 16.6209 9.93851 16.6074 10.7755ZM8.49373 12.1444C7.94513 12.1444 7.36471 11.6173 7.36471 10.7877C7.36471 9.94885 7.95323 9.41192 8.49373 9.41192C9.06038 9.41192 9.63892 9.93712 9.6417 10.7815C9.62517 11.6239 9.05462 12.1444 8.49373 12.1444Z"
-          strokeWidth="1.5"
-        />
-      </svg>
-    ),
-  },
-];

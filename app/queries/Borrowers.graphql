@@ -1,0 +1,22 @@
+query Borrowers($first: Int = 1000, $skip: Int = 0) {
+  borrowerStats_collection(
+    orderBy: lastUpdateTimestamp
+    first: $first
+    skip: $skip
+  ) {
+    loans {
+      id
+    }
+    currentInterestDue
+    currentCollateral
+    currentBorrowed
+    borrower
+    activeLoans
+    maxActiveLoans
+    maxBorrowedValue
+    totalDefaultedLoans
+    totalLoanExtensions
+    totalLoans
+    totalRepaidLoans
+  }
+}

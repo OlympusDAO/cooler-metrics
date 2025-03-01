@@ -1,0 +1,13 @@
+query ClearinghouseStats {
+  clearinghouseCumulativeStats_collection {
+    currentActiveBorrowers
+    lastUpdateTimestamp
+    totalLoans
+    totalRepaidLoans
+    totalDefaultedLoans
+    totalUniqueBorrowers
+    currentActiveLoans
+    totalLoopers
+    currentActiveLoopers
+  }
+}
