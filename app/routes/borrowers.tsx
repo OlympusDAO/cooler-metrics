@@ -150,7 +150,17 @@ const DataTable = ({
 
   return (
     <div className="container mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">All-Time Borrowers</h1>
+      <div className="mb-6">
+        <div className="flex items-center gap-3 mb-2">
+          <h1 className="text-2xl font-bold">All-Time Borrowers</h1>
+          <span className="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+            Cooler V1
+          </span>
+        </div>
+        <p className="text-muted-foreground">
+          All borrowers who have participated in Cooler V1 
+        </p>
+      </div>
       <div className="bg-card rounded-md p-8 shadow">
         <div className="border rounded-md border-white/10">
           <Table>

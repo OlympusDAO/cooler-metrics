@@ -1,0 +1,14 @@
+query MonoCoolerGlobalState {
+  monoCoolerGlobalStates(first: 1) {
+    id
+    totalCollateral
+    totalDebt
+    interestAccumulatorRay
+    interestRateWad
+    ltvOracle
+    liquidationPaused
+    borrowsPaused
+    treasuryBorrower
+    updatedAt
+  }
+} 

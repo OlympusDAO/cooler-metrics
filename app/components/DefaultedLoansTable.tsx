@@ -159,7 +159,17 @@ import {
         },
       },
     });
-  
+    
+    //sum of all the principal values
+    const totalPrincipal = table.getRowModel().rows.reduce((acc, row) => acc + Number(row.original.principal), 0);
+
+    //sum of all the collateral values
+    const totalCollateral = table.getRowModel().rows.reduce((acc, row) => acc + Number(row.original.collateral), 0);
+    
+    //sum of collateral minus total principal
+    const totalCollateralMinusPrincipal = totalCollateral - totalPrincipal;
+
+    console.log(totalPrincipal, totalCollateral, totalCollateralMinusPrincipal, "the values");
     return (
       <div className="bg-card rounded-md p-8 shadow">
         <div className="border rounded-md border-white/10">

@@ -39,7 +39,17 @@ export default function UpcomingDefaults() {
 
   return (
     <div className="container mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">Active Loans</h1>
+      <div className="mb-6">
+        <div className="flex items-center gap-3 mb-2">
+          <h1 className="text-2xl font-bold">Active Loans</h1>
+          <span className="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+            Cooler V1
+          </span>
+        </div>
+        <p className="text-muted-foreground">
+          All currently active loans in the Cooler v1 protocol
+        </p>
+      </div>
       <DataTable
         data={activeLoans}
         hasNextPage={hasNextPage}

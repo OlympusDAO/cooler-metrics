@@ -91,7 +91,7 @@ const ProtocolIncomeChart = ({ data }: ProtocolIncomeChartProps) => {
       </CardHeader>
       <CardContent className="pt-0">
         <ChartContainer config={chartConfig}>
-          <ResponsiveContainer width="100%">
+          <ResponsiveContainer width="100%" height={350}>
             <BarChart
               data={chartData}
               margin={{ top: 0, right: 10, bottom: 0, left: 12 }}

@@ -152,6 +152,20 @@ export default function DefaultedLoans() {
 
   const defaultedLoans = data?.pages.flatMap((page) => page.coolerLoans) ?? [];
 
+  //sum of all the principal values
+  const totalPrincipal = defaultedLoans.reduce((acc, row) => acc + Number(row.defaultedClaimEvents[0].defaultedPrincipal), 0);
+
+  //sum of all the collateral values
+  const totalCollateral = defaultedLoans.reduce((acc, row) => acc + Number(row.defaultedClaimEvents[0].collateralValueClaimed), 0);
+  
+  //sum of all the collateral quantity values
+  const totalCollateralQuantity = defaultedLoans.reduce((acc, row) => acc + Number(row.defaultedClaimEvents[0].collateralQuantityClaimed), 0);
+  
+  //sum of collateral minus total principal
+  const totalCollateralMinusPrincipal = totalCollateral - totalPrincipal;
+
+  console.log(totalPrincipal, totalCollateral, totalCollateralQuantity, totalCollateralMinusPrincipal, "the values");
+
   if (isLoading || !defaultedLoans) return <div>Loading...</div>;
   return <DataTable data={defaultedLoans} />;
 }
@@ -182,7 +196,17 @@ const DataTable = ({ data }: { data: GetDefaultedLoansQuery["coolerLoans"] }) =>
 
   return (
     <div className="container mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">Defaulted Loans</h1>
+      <div className="mb-6">
+        <div className="flex items-center gap-3 mb-2">
+          <h1 className="text-2xl font-bold">Defaulted Loans</h1>
+          <span className="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+            Cooler V1
+          </span>
+        </div>
+        <p className="text-muted-foreground">
+          All loans that have been defaulted in Cooler V1
+        </p>
+      </div>
       <div className="bg-card rounded-md p-8 shadow">
         <div className="border rounded-md border-white/10">
           <Table>

@@ -1,0 +1,32 @@
+query MonoCoolerAccounts($first: Int = 100, $orderBy: MonoCoolerAccount_orderBy = healthFactor, $orderDirection: OrderDirection = asc) {
+  monoCoolerAccounts(
+    first: $first
+    orderBy: $orderBy
+    orderDirection: $orderDirection
+  ) {
+    id
+    address
+    collateral
+    debt
+    ltv
+    healthFactor
+    updatedAt
+  }
+}
+
+query MonoCoolerAtRiskAccounts($first: Int = 20, $healthFactorThreshold: BigInt = "1200000000000000000") {
+  monoCoolerAccounts(
+    first: $first
+    where: { healthFactor_lt: $healthFactorThreshold }
+    orderBy: healthFactor
+    orderDirection: asc
+  ) {
+    id
+    address
+    collateral
+    debt
+    ltv
+    healthFactor
+    updatedAt
+  }
+} 

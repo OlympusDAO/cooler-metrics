@@ -1,0 +1,13 @@
+query MonoCoolerHistoricalData($first: Int = 100) {
+  monoCoolerGlobalSnapshots(
+    first: $first
+    orderBy: timestamp
+    orderDirection: asc
+  ) {
+    id
+    timestamp
+    totalCollateral
+    totalDebt
+    interestRateWad
+  }
+} 

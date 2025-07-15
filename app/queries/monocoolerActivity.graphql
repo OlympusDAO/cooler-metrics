@@ -1,0 +1,58 @@
+query MonoCoolerRecentActivity($first: Int = 50) {
+  monoCoolerActivities(
+    first: $first
+    orderBy: timestamp
+    orderDirection: desc
+  ) {
+    id
+    type
+    account {
+      address
+    }
+    amount
+    collateral
+    debt
+    txHash
+    timestamp
+  }
+}
+
+query MonoCoolerLiquidations($first: Int = 20) {
+  monoCoolerActivities(
+    first: $first
+    where: { type: "liquidation" }
+    orderBy: timestamp
+    orderDirection: desc
+  ) {
+    id
+    type
+    account {
+      address
+    }
+    amount
+    collateral
+    debt
+    txHash
+    timestamp
+  }
+}
+
+query MonoCoolerActivityByType($type: String!, $first: Int = 20) {
+  monoCoolerActivities(
+    first: $first
+    where: { type: $type }
+    orderBy: timestamp
+    orderDirection: desc
+  ) {
+    id
+    type
+    account {
+      address
+    }
+    amount
+    collateral
+    debt
+    txHash
+    timestamp
+  }
+} 
