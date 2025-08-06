@@ -7,8 +7,9 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { AlertTriangle, TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
+import { AlertTriangle, TrendingUp, TrendingDown, AlertCircle, ChevronUp, ChevronDown } from "lucide-react";
 import { useV2AtRiskAccounts, useV2Accounts, useV2RecentActivity, useV2Liquidations } from "~/hooks/useV2Data";
+import { useState, useEffect } from "react";
 
 interface V2AccountActivityProps {
   // No props needed - data fetched internally
@@ -19,6 +20,14 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
   const { data: allAccounts, isLoading: accountsLoading } = useV2Accounts();
   const { data: recentActivity, isLoading: activityLoading } = useV2RecentActivity();
   const { data: liquidations, isLoading: liquidationsLoading } = useV2Liquidations();
+
+  // Sorting state
+  const [sortField, setSortField] = useState<'healthFactor' | 'collateral' | 'debt'>('healthFactor');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 25;
 
   const isLoading = atRiskLoading || accountsLoading || activityLoading || liquidationsLoading;
 
@@ -119,8 +128,65 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
     }
   };
 
-  // Sort accounts by health factor (riskiest first)
-  const sortedAccounts = [...allAccounts].sort((a, b) => a.healthFactor - b.healthFactor);
+  // Handle sorting
+  const handleSort = (field: 'healthFactor' | 'collateral' | 'debt') => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  // Sort accounts based on current sort field and direction
+  const sortedAccounts = [...allAccounts].sort((a, b) => {
+    let aValue: number;
+    let bValue: number;
+
+    switch (sortField) {
+      case 'healthFactor':
+        aValue = a.healthFactor;
+        bValue = b.healthFactor;
+        break;
+      case 'collateral':
+        aValue = a.collateral;
+        bValue = b.collateral;
+        break;
+      case 'debt':
+        aValue = a.debt;
+        bValue = b.debt;
+        break;
+      default:
+        aValue = a.healthFactor;
+        bValue = b.healthFactor;
+    }
+
+    if (sortDirection === 'asc') {
+      return aValue - bValue;
+    } else {
+      return bValue - aValue;
+    }
+  });
+
+  const getSortIcon = (field: 'healthFactor' | 'collateral' | 'debt') => {
+    if (sortField !== field) {
+      return <ChevronUp className="h-4 w-4 text-gray-400" />;
+    }
+    return sortDirection === 'asc' 
+      ? <ChevronUp className="h-4 w-4 text-blue-600" />
+      : <ChevronDown className="h-4 w-4 text-blue-600" />;
+  };
+
+  // Pagination calculations
+  const totalPages = Math.ceil(sortedAccounts.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentAccounts = sortedAccounts.slice(startIndex, endIndex);
+
+  // Reset to first page when sorting changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [sortField, sortDirection]);
 
   return (
     <div className="space-y-6">
@@ -218,12 +284,28 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Account</TableHead>
-                    <TableHead>Collateral</TableHead>
-                    <TableHead>Debt</TableHead>
+                    <TableHead 
+                      className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
+                      onClick={() => handleSort('collateral')}
+                    >
+                      <div className="flex items-center gap-1">
+                        Collateral
+                        {getSortIcon('collateral')}
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
+                      onClick={() => handleSort('debt')}
+                    >
+                      <div className="flex items-center gap-1">
+                        Debt
+                        {getSortIcon('debt')}
+                      </div>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {sortedAccounts.slice(0, 100).map((account) => (
+                  {currentAccounts.map((account) => (
                     <TableRow key={account.address}>
                       <TableCell className="font-mono">
                         <a
@@ -242,6 +324,34 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
                 </TableBody>
               </Table>
             </div>
+            
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between mt-4">
+                <div className="text-sm text-muted-foreground">
+                  Showing {startIndex + 1} to {Math.min(endIndex, sortedAccounts.length)} of {sortedAccounts.length} accounts
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                    disabled={currentPage === 1}
+                    className="px-3 py-1 text-sm border rounded hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-sm">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <button
+                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-1 text-sm border rounded hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
