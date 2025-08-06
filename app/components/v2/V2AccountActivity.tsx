@@ -7,8 +7,20 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { AlertTriangle, TrendingUp, TrendingDown, AlertCircle, ChevronUp, ChevronDown } from "lucide-react";
-import { useV2AtRiskAccounts, useV2Accounts, useV2RecentActivity, useV2Liquidations } from "~/hooks/useV2Data";
+import {
+  AlertTriangle,
+  TrendingUp,
+  TrendingDown,
+  AlertCircle,
+  ChevronUp,
+  ChevronDown,
+} from "lucide-react";
+import {
+  useV2AtRiskAccounts,
+  useV2Accounts,
+  useV2RecentActivity,
+  useV2Liquidations,
+} from "~/hooks/useV2Data";
 import { useState, useEffect } from "react";
 
 interface V2AccountActivityProps {
@@ -16,20 +28,34 @@ interface V2AccountActivityProps {
 }
 
 export function V2AccountActivity({}: V2AccountActivityProps) {
-  const { data: atRiskAccounts, isLoading: atRiskLoading, error: atRiskError } = useV2AtRiskAccounts();
+  const {
+    data: atRiskAccounts,
+    isLoading: atRiskLoading,
+    error: atRiskError,
+  } = useV2AtRiskAccounts();
   const { data: allAccounts, isLoading: accountsLoading } = useV2Accounts();
-  const { data: recentActivity, isLoading: activityLoading } = useV2RecentActivity();
-  const { data: liquidations, isLoading: liquidationsLoading } = useV2Liquidations();
+  const { data: recentActivity, isLoading: activityLoading } =
+    useV2RecentActivity();
+  const { data: liquidations, isLoading: liquidationsLoading } =
+    useV2Liquidations();
 
   // Sorting state
-  const [sortField, setSortField] = useState<'healthFactor' | 'collateral' | 'debt'>('healthFactor');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-  
+  const [sortField, setSortField] = useState<
+    "healthFactor" | "collateral" | "debt"
+  >("healthFactor");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 25;
 
-  const isLoading = atRiskLoading || accountsLoading || activityLoading || liquidationsLoading;
+  // Reset to first page when sorting changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [sortField, sortDirection]);
+
+  const isLoading =
+    atRiskLoading || accountsLoading || activityLoading || liquidationsLoading;
 
   if (isLoading) {
     return (
@@ -46,12 +72,20 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
     );
   }
 
-  if (atRiskError || !atRiskAccounts || !allAccounts || !recentActivity || !liquidations) {
+  if (
+    atRiskError ||
+    !atRiskAccounts ||
+    !allAccounts ||
+    !recentActivity ||
+    !liquidations
+  ) {
     return (
       <div className="space-y-6">
         <div className="text-center py-8">
           <AlertCircle className="h-8 w-8 text-red-500 mx-auto mb-2" />
-          <p className="text-sm text-muted-foreground">Failed to load account data</p>
+          <p className="text-sm text-muted-foreground">
+            Failed to load account data
+          </p>
         </div>
       </div>
     );
@@ -92,17 +126,17 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
 
   const getActivityIcon = (type: string) => {
     switch (type) {
-      case 'borrow':
+      case "borrow":
         return <TrendingDown className="h-4 w-4 text-red-500" />;
-      case 'repay':
+      case "repay":
         return <TrendingUp className="h-4 w-4 text-green-500" />;
-      case 'collateralAdd':
-      case 'collateral_add':
+      case "collateralAdd":
+      case "collateral_add":
         return <TrendingUp className="h-4 w-4 text-blue-500" />;
-      case 'collateralWithdraw':
-      case 'collateral_withdraw':
+      case "collateralWithdraw":
+      case "collateral_withdraw":
         return <TrendingDown className="h-4 w-4 text-orange-500" />;
-      case 'liquidation':
+      case "liquidation":
         return <AlertTriangle className="h-4 w-4 text-red-600" />;
       default:
         return null;
@@ -111,30 +145,30 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
 
   const getActivityLabel = (type: string) => {
     switch (type) {
-      case 'borrow':
-        return 'Borrow';
-      case 'repay':
-        return 'Repay';
-      case 'collateralAdd':
-      case 'collateral_add':
-        return 'Add Collateral';
-      case 'collateralWithdraw':
-      case 'collateral_withdraw':
-        return 'Withdraw Collateral';
-      case 'liquidation':
-        return 'Liquidation';
+      case "borrow":
+        return "Borrow";
+      case "repay":
+        return "Repay";
+      case "collateralAdd":
+      case "collateral_add":
+        return "Add Collateral";
+      case "collateralWithdraw":
+      case "collateral_withdraw":
+        return "Withdraw Collateral";
+      case "liquidation":
+        return "Liquidation";
       default:
         return type;
     }
   };
 
   // Handle sorting
-  const handleSort = (field: 'healthFactor' | 'collateral' | 'debt') => {
+  const handleSort = (field: "healthFactor" | "collateral" | "debt") => {
     if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
     } else {
       setSortField(field);
-      setSortDirection('asc');
+      setSortDirection("asc");
     }
   };
 
@@ -144,15 +178,15 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
     let bValue: number;
 
     switch (sortField) {
-      case 'healthFactor':
+      case "healthFactor":
         aValue = a.healthFactor;
         bValue = b.healthFactor;
         break;
-      case 'collateral':
+      case "collateral":
         aValue = a.collateral;
         bValue = b.collateral;
         break;
-      case 'debt':
+      case "debt":
         aValue = a.debt;
         bValue = b.debt;
         break;
@@ -161,20 +195,22 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
         bValue = b.healthFactor;
     }
 
-    if (sortDirection === 'asc') {
+    if (sortDirection === "asc") {
       return aValue - bValue;
     } else {
       return bValue - aValue;
     }
   });
 
-  const getSortIcon = (field: 'healthFactor' | 'collateral' | 'debt') => {
+  const getSortIcon = (field: "healthFactor" | "collateral" | "debt") => {
     if (sortField !== field) {
       return <ChevronUp className="h-4 w-4 text-gray-400" />;
     }
-    return sortDirection === 'asc' 
-      ? <ChevronUp className="h-4 w-4 text-blue-600" />
-      : <ChevronDown className="h-4 w-4 text-blue-600" />;
+    return sortDirection === "asc" ? (
+      <ChevronUp className="h-4 w-4 text-blue-600" />
+    ) : (
+      <ChevronDown className="h-4 w-4 text-blue-600" />
+    );
   };
 
   // Pagination calculations
@@ -183,16 +219,11 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
   const endIndex = startIndex + itemsPerPage;
   const currentAccounts = sortedAccounts.slice(startIndex, endIndex);
 
-  // Reset to first page when sorting changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [sortField, sortDirection]);
-
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-lg font-semibold mb-4">Account Activity</h3>
-        
+
         {/* Recent Activity */}
         <Card className="mb-6">
           <CardHeader>
@@ -201,22 +232,27 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
           <CardContent>
             <div className="space-y-3">
               {recentActivity.slice(0, 10).map((activity) => (
-                <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                <div
+                  key={activity.id}
+                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                >
                   <div className="flex items-center gap-3">
                     {getActivityIcon(activity.type)}
                     <div>
-                      <div className="font-medium">{getActivityLabel(activity.type)}</div>
+                      <div className="font-medium">
+                        {getActivityLabel(activity.type)}
+                      </div>
                       <div className="text-sm text-muted-foreground">
-                        {formatAddress(activity.account)} • {formatDate(activity.timestamp)}
+                        {formatAddress(activity.account)} •{" "}
+                        {formatDate(activity.timestamp)}
                       </div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="font-medium">
-                      {activity.type.includes('collateral') 
+                      {activity.type.includes("collateral")
                         ? `${formatGOHM(activity.amount)} gOHM`
-                        : formatUSD(activity.amount)
-                      }
+                        : formatUSD(activity.amount)}
                     </div>
                     <a
                       href={`https://etherscan.io/tx/${activity.txHash}`}
@@ -245,18 +281,24 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
             <CardContent>
               <div className="space-y-3">
                 {liquidations.slice(0, 5).map((liquidation) => (
-                  <div key={liquidation.id} className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-900/20">
+                  <div
+                    key={liquidation.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-900/20"
+                  >
                     <div className="flex items-center gap-3">
                       <AlertTriangle className="h-4 w-4 text-red-600" />
                       <div>
                         <div className="font-medium">Liquidation</div>
                         <div className="text-sm text-muted-foreground">
-                          {formatAddress(liquidation.account)} • {formatDate(liquidation.timestamp)}
+                          {formatAddress(liquidation.account)} •{" "}
+                          {formatDate(liquidation.timestamp)}
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-medium">{formatUSD(liquidation.amount)}</div>
+                      <div className="font-medium">
+                        {formatUSD(liquidation.amount)}
+                      </div>
                       <a
                         href={`https://etherscan.io/tx/${liquidation.txHash}`}
                         target="_blank"
@@ -284,22 +326,22 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Account</TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
-                      onClick={() => handleSort('collateral')}
+                      onClick={() => handleSort("collateral")}
                     >
                       <div className="flex items-center gap-1">
                         Collateral
-                        {getSortIcon('collateral')}
+                        {getSortIcon("collateral")}
                       </div>
                     </TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
-                      onClick={() => handleSort('debt')}
+                      onClick={() => handleSort("debt")}
                     >
                       <div className="flex items-center gap-1">
                         Debt
-                        {getSortIcon('debt')}
+                        {getSortIcon("debt")}
                       </div>
                     </TableHead>
                   </TableRow>
@@ -317,19 +359,23 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
                           {formatAddress(account.address)}
                         </a>
                       </TableCell>
-                      <TableCell>{formatGOHM(account.collateral)} gOHM</TableCell>
+                      <TableCell>
+                        {formatGOHM(account.collateral)} gOHM
+                      </TableCell>
                       <TableCell>{formatUSD(account.debt)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </div>
-            
+
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between mt-4">
                 <div className="text-sm text-muted-foreground">
-                  Showing {startIndex + 1} to {Math.min(endIndex, sortedAccounts.length)} of {sortedAccounts.length} accounts
+                  Showing {startIndex + 1} to{" "}
+                  {Math.min(endIndex, sortedAccounts.length)} of{" "}
+                  {sortedAccounts.length} accounts
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -343,7 +389,9 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
                     Page {currentPage} of {totalPages}
                   </span>
                   <button
-                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                    onClick={() =>
+                      setCurrentPage(Math.min(totalPages, currentPage + 1))
+                    }
                     disabled={currentPage === totalPages}
                     className="px-3 py-1 text-sm border rounded hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -357,4 +405,4 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
       </div>
     </div>
   );
-} 
+}
