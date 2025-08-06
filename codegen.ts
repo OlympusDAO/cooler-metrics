@@ -1,8 +1,11 @@
 import type { CodegenConfig } from "@graphql-codegen/cli";
+import { config as dotenvConfig } from "dotenv";
+
+// Load environment variables from .env file
+dotenvConfig();
 
 const config: CodegenConfig = {
-  schema:
-    "https://api.studio.thegraph.com/query/100912/cl-test/version/latest",
+  schema: process.env.VITE_COOLER_METRICS_SUBGRAPH,
   documents: ["app/**/*.graphql"],
   generates: {
     "./app/types/graphql.ts": {
@@ -18,8 +21,7 @@ const config: CodegenConfig = {
               "Content-Type": "application/json",
             },
           },
-          endpoint:
-            "https://api.studio.thegraph.com/query/100912/cl-test/version/latest",
+          endpoint: process.env.VITE_COOLER_METRICS_SUBGRAPH || "",
         },
         dedupeFragments: true,
         legacyMode: false,

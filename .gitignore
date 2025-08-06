@@ -5,6 +5,7 @@
 /.react-router/
 /build/
 /dist/
+.env
 
 # Generated GraphQL types
 app/types/graphql.ts
