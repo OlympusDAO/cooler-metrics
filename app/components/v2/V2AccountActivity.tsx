@@ -14,6 +14,7 @@ import {
   AlertCircle,
   ChevronUp,
   ChevronDown,
+  Search,
 } from "lucide-react";
 import {
   useV2AtRiskAccounts,
@@ -49,10 +50,13 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 25;
 
-  // Reset to first page when sorting changes
+  // Search state
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Reset to first page when sorting or search changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [sortField, sortDirection]);
+  }, [sortField, sortDirection, searchQuery]);
 
   const isLoading =
     atRiskLoading || accountsLoading || activityLoading || liquidationsLoading;
@@ -172,8 +176,14 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
     }
   };
 
+  // Filter accounts based on search query
+  const filteredAccounts = allAccounts.filter((account) => {
+    if (!searchQuery) return true;
+    return account.address.toLowerCase().includes(searchQuery.toLowerCase());
+  });
+
   // Sort accounts based on current sort field and direction
-  const sortedAccounts = [...allAccounts].sort((a, b) => {
+  const sortedAccounts = [...filteredAccounts].sort((a, b) => {
     let aValue: number;
     let bValue: number;
 
@@ -321,6 +331,20 @@ export function V2AccountActivity({}: V2AccountActivityProps) {
             <CardTitle>All Accounts</CardTitle>
           </CardHeader>
           <CardContent>
+            {/* Search Input */}
+            <div className="mb-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search by wallet address..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
