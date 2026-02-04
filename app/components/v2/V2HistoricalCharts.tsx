@@ -43,6 +43,13 @@ const interestRateChartConfig = {
   },
 } satisfies ChartConfig;
 
+const ltvChartConfig = {
+  maxOriginationLtv: {
+    label: "Max Origination LTV",
+    color: "hsl(var(--chart-4))",
+  },
+} satisfies ChartConfig;
+
 export function V2HistoricalCharts({ days = 150 }: V2HistoricalChartsProps) {
   const { data, isLoading, error } = useV2HistoricalData(days);
 
@@ -90,7 +97,7 @@ export function V2HistoricalCharts({ days = 150 }: V2HistoricalChartsProps) {
       <div className="space-y-6">
         <div className="animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-32 mb-4"></div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="h-96 bg-gray-200 rounded"></div>
             ))}
@@ -122,7 +129,7 @@ export function V2HistoricalCharts({ days = 150 }: V2HistoricalChartsProps) {
       <div>
         <h3 className="text-lg font-semibold mb-4">Historical Charts</h3>
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Collateral Over Time */}
           <Card>
             <CardHeader>
@@ -184,6 +191,41 @@ export function V2HistoricalCharts({ days = 150 }: V2HistoricalChartsProps) {
                       type="monotone"
                       dataKey="totalDebt"
                       stroke="var(--color-totalDebt)"
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+
+          {/* LTV Over Time */}
+          <Card>
+            <CardHeader>
+              <CardTitle>LTV Over Time (USDS per gOHM)</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <ChartContainer config={ltvChartConfig}>
+                <ResponsiveContainer width="100%" height={350}>
+                  <LineChart
+                    data={chartData}
+                    margin={{ top: 0, right: 10, bottom: 0, left: 12 }}
+                  >
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={(value) => value.split("-").slice(1).join("/")}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis domain={['auto', 'auto']} tickFormatter={formatUSD} />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartLegend content={<ChartLegendContent />} />
+                    <Line
+                      type="monotone"
+                      dataKey="maxOriginationLtv"
+                      stroke="var(--color-maxOriginationLtv)"
                       strokeWidth={2}
                       dot={false}
                     />

@@ -75,6 +75,7 @@ export interface V2HistoricalDataPoint {
   totalCollateral: number;
   totalDebt: number;
   interestRate: number;
+  maxOriginationLtv: number;
 }
 
 export interface V2Account {
@@ -313,6 +314,7 @@ export function useV2HistoricalData(days: number = 30) {
         totalCollateral: parseBigDecimal(stats.totalCollateral),
         totalDebt: parseBigDecimal(stats.totalDebt),
         interestRate: parseWadToPercent(stats.interestRateWad),
+        maxOriginationLtv: parseBigDecimal(stats.maxOriginationLtv),
       }));
       
       return result;
